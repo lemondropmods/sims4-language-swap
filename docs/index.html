@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sims 4 Language Swap</title>
+<style>
+  :root { --pink:#e0457b; --ink:#2b2b33; --soft:#f7f2f4; --line:#e6dde1; }
+  * { box-sizing: border-box; }
+  body { font-family: -apple-system, "Segoe UI", Helvetica, Arial, sans-serif;
+         color: var(--ink); background: #fff; margin: 0; line-height: 1.5; }
+  main { max-width: 640px; margin: 0 auto; padding: 32px 20px 64px; }
+  h1 { font-size: 28px; margin: 0 0 6px; }
+  .sub { color: #666; margin: 0 0 20px; }
+  .safe { background: var(--soft); border-radius: 10px; padding: 12px 14px;
+          font-size: 14px; margin-bottom: 24px; }
+  .step { border: 1px solid var(--line); border-radius: 12px; padding: 16px 18px;
+          margin-bottom: 16px; }
+  .step h2 { font-size: 17px; margin: 0 0 8px; }
+  .step.off { opacity: .45; pointer-events: none; }
+  label { display: block; font-weight: 600; margin: 12px 0 4px; font-size: 14px; }
+  select { width: 100%; padding: 10px; font-size: 16px; border-radius: 8px;
+           border: 1px solid #ccc; background: #fff; }
+  button, .btn { background: var(--pink); color: #fff; border: 0; border-radius: 8px;
+                 padding: 11px 18px; font-size: 16px; cursor: pointer; font-weight: 600; }
+  button:disabled { background: #ccc; cursor: default; }
+  .hint { font-size: 14px; color: #666; margin: 8px 0 0; }
+  .status { font-size: 14px; margin-top: 10px; min-height: 20px; }
+  .err { color: #b00020; }
+  .ok { color: #1b7a3a; }
+  code { background: var(--soft); padding: 1px 5px; border-radius: 4px; font-size: 13px; }
+  ol { padding-left: 20px; margin: 8px 0 0; }
+  footer { font-size: 12px; color: #888; margin-top: 28px; }
+  input[type=file] { display: none; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Sims 4 Language Swap</h1>
+  <p class="sub">Is your Sims 4 stuck in the wrong language? Fix it in three steps.</p>
+  <div class="safe">
+    <b>Private and safe.</b> This page runs on your computer. Your game files are
+    never uploaded. It doesn't change your game. You get one small mod file, and you
+    can delete it any time to undo everything.
+  </div>
+
+  <div class="step" id="s1">
+    <h2>Step 1: Choose your game folder</h2>
+    <label class="btn" for="folder" style="display:inline-block;margin:0">Choose folder...</label>
+    <input type="file" id="folder" webkitdirectory>
+    <p class="hint">
+      <b>Mac:</b> Applications &gt; <code>EA Games</code><br>
+      <b>Windows:</b> <code>C:\Program Files\EA Games\The Sims 4</code><br>
+      <b>Steam:</b> <code>steamapps/common/The Sims 4</code><br>
+      Your browser may ask permission to "upload". Nothing leaves your computer.
+    </p>
+    <div class="status" id="scan"></div>
+  </div>
+
+  <div class="step off" id="s2">
+    <h2>Step 2: Pick your languages</h2>
+    <label for="locked">The language my game shows now (and is stuck on)</label>
+    <select id="locked"></select>
+    <label for="show">The language I want to see</label>
+    <select id="show"></select>
+  </div>
+
+  <div class="step off" id="s3">
+    <h2>Step 3: Create your mod</h2>
+    <button id="make">Create and download mod</button>
+    <div class="status" id="msg"></div>
+  </div>
+
+  <div class="step" id="s4">
+    <h2>Last: install it</h2>
+    <ol>
+      <li>Move the downloaded <code>.package</code> file into your Mods folder:
+        <br><b>Mac and Windows:</b> Documents &gt; Electronic Arts &gt; The Sims 4 &gt; <code>Mods</code></li>
+      <li>Open The Sims 4. Go to Game Options &gt; Other and turn on
+        <b>Enable Custom Content and Mods</b>.</li>
+      <li>Restart the game.</li>
+    </ol>
+    <p class="hint"><b>To undo:</b> delete that file. Run this again after big game updates.
+      Some text, like the launcher, may stay in the old language.</p>
+  </div>
+
+  <footer>Not affiliated with EA or Maxis. Open source (MIT).
+    This page contains no game content. It only rearranges text from your own copy.</footer>
+</main>
+
+<script src="swap.js"></script>
+<script>
+  var NAMES = {
+    CHS_CN: "Chinese (Simplified)", CHT_CN: "Chinese (Traditional)", CZE_CZ: "Czech",
+    DAN_DK: "Danish", DUT_NL: "Dutch", ENG_US: "English", FIN_FI: "Finnish",
+    FRE_FR: "French", GER_DE: "German", ITA_IT: "Italian", JPN_JP: "Japanese",
+    KOR_KR: "Korean", NOR_NO: "Norwegian", POL_PL: "Polish",
+    POR_BR: "Portuguese (Brazil)", RUS_RU: "Russian", SPA_ES: "Spanish", SWE_SE: "Swedish"
+  };
+  var langs = null;
+  var $ = function (id) { return document.getElementById(id); };
+
+  function fill(sel, codes, chosen) {
+    sel.innerHTML = "";
+    var first = document.createElement("option");
+    first.value = ""; first.textContent = "Choose...";
+    sel.appendChild(first);
+    codes.forEach(function (c) {
+      var o = document.createElement("option");
+      o.value = c; o.textContent = (NAMES[c] || c) + "  (" + c + ")";
+      sel.appendChild(o);
+    });
+    if (chosen) sel.value = chosen;
+  }
+
+  function checkReady() {
+    $("make").disabled = !($("locked").value && $("show").value);
+  }
+
+  $("folder").addEventListener("change", function (ev) {
+    var list = Array.prototype.slice.call(ev.target.files).map(function (f) {
+      return { path: f.webkitRelativePath || f.name, file: f };
+    });
+    $("scan").className = "status";
+    $("scan").textContent = "Scanning " + list.length + " files...";
+    setTimeout(function () {
+      langs = SwapCore.findLanguages(list);
+      if (langs.size === 0) {
+        $("scan").className = "status err";
+        $("scan").textContent = "No Sims 4 language files found in that folder. " +
+          "Try a different folder (the main Sims 4 folder).";
+        $("s2").classList.add("off"); $("s3").classList.add("off");
+        return;
+      }
+      var codes = Array.from(langs.keys()).sort();
+      fill($("locked"), codes, "");
+      fill($("show"), codes, langs.has("ENG_US") ? "ENG_US" : "");
+      $("scan").className = "status ok";
+      $("scan").textContent = "Found " + codes.length + " languages.";
+      $("s2").classList.remove("off"); $("s3").classList.remove("off");
+      checkReady();
+    }, 30);
+  });
+  $("locked").addEventListener("change", checkReady);
+  $("show").addEventListener("change", checkReady);
+
+  $("make").addEventListener("click", async function () {
+    var dst = $("locked").value, src = $("show").value;
+    $("make").disabled = true;
+    $("msg").className = "status";
+    try {
+      var r = await SwapCore.buildMod(langs, src, dst, function (t) { $("msg").textContent = t; });
+      var blob = new Blob([r.bytes], { type: "application/octet-stream" });
+      var a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "zzz_" + src + "_over_" + dst + ".package";
+      document.body.appendChild(a); a.click(); a.remove();
+      $("msg").className = "status ok";
+      $("msg").textContent = "Done! Your mod downloaded. Now do the last step below.";
+    } catch (e) {
+      $("msg").className = "status err";
+      $("msg").textContent = "Problem: " + e.message;
+    }
+    $("make").disabled = false;
+  });
+</script>
+</body>
+</html>
