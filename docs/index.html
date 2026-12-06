@@ -49,8 +49,8 @@
   <div class="step" id="s1">
     <h2>Step 1: Choose your game folder</h2>
     <div class="note">
-      <b>Please read:</b> your browser may use scary words like <b>"upload"</b>
-      or <b>"view files"</b>. That is just its standard wording. Nothing is sent
+      <b>Please read:</b> your browser will ask to <b>"upload"</b> files. That is just its
+      standard wording. Nothing is sent
       anywhere. This page only reads the language files, right here on your computer.
       <br><b>Want proof?</b> Turn off your Wi-Fi first. It still works.
     </div>
@@ -144,39 +144,8 @@
     checkReady();
   }
 
-  // Walk a folder handle (Chrome/Edge). Only keeps the language files.
-  var NAME_RE = /^Strings_[A-Z]{3}_[A-Z]{2}\.package$/;
-  async function walk(dir, prefix, out, counter) {
-    for await (var entry of dir.entries()) {
-      const name = entry[0], handle = entry[1];
-      if (handle.kind === "directory") {
-        await walk(handle, prefix + name + "/", out, counter);
-      } else {
-        counter.n++;
-        if (NAME_RE.test(name)) {
-          out.push({ path: prefix + name, file: {
-            arrayBuffer: async function () { return (await handle.getFile()).arrayBuffer(); }
-          }});
-        }
-      }
-    }
-  }
-
-  $("pick").addEventListener("click", async function () {
+  $("pick").addEventListener("click", function () {
     $("scan").className = "status";
-    if (window.showDirectoryPicker) {
-      try {
-        var dir = await window.showDirectoryPicker({ mode: "read" });
-        $("scan").textContent = "Scanning...";
-        var out = [], counter = { n: 0 };
-        await walk(dir, dir.name + "/", out, counter);
-        onFound(out);
-        return;
-      } catch (e) {
-        if (e && e.name === "AbortError") return;
-        // Browser refused this folder: fall back to the standard picker.
-      }
-    }
     $("folder").click();
   });
 
