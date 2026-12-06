@@ -1,0 +1,44 @@
+name: Build apps
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    strategy:
+      matrix:
+        include:
+          - os: windows-latest
+            name: Windows
+          - os: macos-latest
+            name: Mac
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install pyinstaller
+      - name: Build app
+        run: pyinstaller --noconfirm --windowed --name "Sims4LanguageSwap" sims4_language_swap.py --hidden-import sims4_gui
+      - name: Zip (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: Compress-Archive -Path dist/Sims4LanguageSwap -DestinationPath Sims4LanguageSwap-Windows.zip
+      - name: Zip (Mac)
+        if: runner.os == 'macOS'
+        run: ditto -c -k --keepParent dist/Sims4LanguageSwap.app Sims4LanguageSwap-Mac.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Sims4LanguageSwap-${{ matrix.name }}
+          path: Sims4LanguageSwap-*.zip
+      - name: Attach to release
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: Sims4LanguageSwap-*.zip
