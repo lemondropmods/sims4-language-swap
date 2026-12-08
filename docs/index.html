@@ -4,98 +4,356 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Sims 4 Language Swap</title>
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="assets/fonts/fraunces-latin-wght.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/dm-sans-latin-wght.woff2" as="font" type="font/woff2" crossorigin>
 <style>
-  :root { --pink:#e0457b; --ink:#2b2b33; --soft:#f7f2f4; --line:#e6dde1; }
+  /* Fonts are hosted in assets/fonts (SIL Open Font License, see the OFL files there) */
+  @font-face {
+    font-family: "Fraunces";
+    src: url("assets/fonts/fraunces-latin-wght.woff2") format("woff2");
+    font-weight: 100 900; font-style: normal; font-display: swap;
+  }
+  @font-face {
+    font-family: "DM Sans";
+    src: url("assets/fonts/dm-sans-latin-wght.woff2") format("woff2");
+    font-weight: 100 1000; font-style: normal; font-display: swap;
+  }
+
+  /* Strawberry Lemonade, same tokens as lemondropmods.github.io */
+  :root {
+    --cream: #fff9f1;
+    --lemon: #fbe59a;
+    --lemon-pale: #fdf3cd;
+    --pink: #eaa4b7;
+    --rose-dark: #9c4561;
+    --espresso: #49383e;
+    --muted: #6e5a61;
+    --line: #ecdcd5;
+    --err: #a3242f;
+    --ok: #2f6b3c;
+    --font-head: "Fraunces", Georgia, "Times New Roman", serif;
+    --font-body: "DM Sans", "Helvetica Neue", Arial, sans-serif;
+  }
+
   * { box-sizing: border-box; }
-  body { font-family: -apple-system, "Segoe UI", Helvetica, Arial, sans-serif;
-         color: var(--ink); background: #fff; margin: 0; line-height: 1.5; }
-  main { max-width: 640px; margin: 0 auto; padding: 32px 20px 64px; }
-  h1 { font-size: 28px; margin: 0 0 6px; }
-  .sub { color: #666; margin: 0 0 20px; }
-  .safe { background: var(--soft); border-radius: 10px; padding: 12px 14px;
-          font-size: 14px; margin-bottom: 24px; }
-  .step { border: 1px solid var(--line); border-radius: 12px; padding: 16px 18px;
-          margin-bottom: 16px; }
-  .step h2 { font-size: 17px; margin: 0 0 8px; }
-  .step.off { opacity: .45; pointer-events: none; }
-  label { display: block; font-weight: 600; margin: 12px 0 4px; font-size: 14px; }
-  select { width: 100%; padding: 10px; font-size: 16px; border-radius: 8px;
-           border: 1px solid #ccc; background: #fff; }
-  button, .btn { background: var(--pink); color: #fff; border: 0; border-radius: 8px;
-                 padding: 11px 18px; font-size: 16px; cursor: pointer; font-weight: 600; }
-  button:disabled { background: #ccc; cursor: default; }
-  .hint { font-size: 14px; color: #666; margin: 8px 0 0; }
-  .status { font-size: 14px; margin-top: 10px; min-height: 20px; }
-  .err { color: #b00020; }
-  .ok { color: #1b7a3a; }
-  code { background: var(--soft); padding: 1px 5px; border-radius: 4px; font-size: 13px; }
-  ol { padding-left: 20px; margin: 8px 0 0; }
-  footer { font-size: 12px; color: #888; margin-top: 28px; }
+
+  body {
+    margin: 0;
+    font-family: var(--font-body);
+    font-size: 1rem;
+    line-height: 1.6;
+    color: var(--espresso);
+    background: var(--cream);
+    overflow-wrap: break-word;
+  }
+
+  h1, h2, h3 {
+    font-family: var(--font-head);
+    font-weight: 600;
+    line-height: 1.2;
+  }
+
+  a { color: var(--rose-dark); text-underline-offset: 3px; }
+  a:hover { color: var(--espresso); }
+
+  :focus-visible { outline: 2px solid var(--espresso); outline-offset: 3px; }
+
+  .skip {
+    position: absolute; left: 1rem; top: -3rem; z-index: 10;
+    background: var(--espresso); color: var(--cream); padding: .5rem .9rem;
+  }
+  .skip:focus { top: 1rem; }
+
+  .page { max-width: 840px; margin: 0 auto; padding: 0 1.25rem; }
+
+  /* Header */
+  .site-header {
+    padding: 1.75rem 0 1.25rem;
+    border-bottom: 1px solid var(--pink);
+  }
+  .brand { margin: 0; font-family: var(--font-head); font-size: 1.05rem; font-weight: 600; }
+  .brand a { color: inherit; text-decoration: none; }
+  .brand a:hover { color: var(--rose-dark); }
+  .logo {
+    font-family: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif;
+    margin-right: .2em;
+  }
+  h1 { margin: 1rem 0 .2rem; font-size: 2.1rem; }
+  .subtitle { margin: 0; color: var(--muted); }
+
+  .back { margin: 1.25rem 0 0; font-size: .95rem; }
+
+  /* Intro + privacy */
+  .intro { margin: 1rem 0 1.25rem; font-size: 1.08rem; }
+
+  .privacy {
+    background: var(--lemon-pale);
+    border-left: 3px solid var(--lemon);
+    padding: .9rem 1.1rem;
+    margin: 0 0 .5rem;
+    font-size: .95rem;
+  }
+  .privacy p { margin: 0 0 .4rem; }
+  .privacy p:last-child { margin-bottom: 0; }
+
+  /* Sections */
+  section {
+    padding: 1.75rem 0;
+    border-top: 1px solid var(--pink);
+  }
+  .privacy + section, .first { border-top: 0; }
+  section h2 { margin: 0 0 .5rem; font-size: 1.4rem; }
+  section > p { margin: 0 0 .75rem; }
+  .step-no { color: var(--rose-dark); }
+
+  /* Steps that aren't ready yet */
+  .step.off { opacity: .5; pointer-events: none; }
+  .step.off h2::after {
+    content: " (choose your folder first)";
+    font-family: var(--font-body); font-size: .9rem; font-weight: 400; color: var(--muted);
+  }
+
+  /* Controls */
+  label { display: block; font-weight: 600; margin: 0 0 .3rem; font-size: .95rem; }
+
+  .lang-grid { display: grid; gap: 1rem; }
+  @media (min-width: 640px) {
+    .lang-grid { grid-template-columns: 1fr 1fr; gap: 1.5rem; }
+  }
+  .field .hint { margin-top: .3rem; }
+
+  select {
+    width: 100%;
+    padding: .6rem .7rem;
+    font: inherit;
+    font-size: 1rem;
+    color: var(--espresso);
+    background: #fff;
+    border: 1px solid #c9b6b0;
+    border-radius: 4px;
+  }
+
+  button {
+    font: inherit;
+    font-weight: 600;
+    font-size: 1rem;
+    color: var(--cream);
+    background: var(--rose-dark);
+    border: 1px solid var(--rose-dark);
+    border-radius: 4px;
+    padding: .65rem 1.2rem;
+    cursor: pointer;
+  }
+  button:hover { background: var(--espresso); border-color: var(--espresso); }
+  button:disabled {
+    color: var(--muted);
+    background: transparent;
+    border: 1px dashed #b9a5a0;
+    cursor: not-allowed;
+  }
+
   input[type=file] { display: none; }
-  .note { background: #fff7e6; border: 1px solid #f0d9a8; border-radius: 8px;
-          padding: 10px 12px; font-size: 14px; margin-bottom: 12px; }
+
+  .hint { font-size: .9rem; color: var(--muted); margin: .6rem 0 0; }
+
+  .note { font-size: .95rem; margin: .9rem 0 1rem; }
+
+  .status { font-size: .95rem; margin-top: .75rem; min-height: 1.5em; }
+  .err { color: var(--err); font-weight: 600; }
+  .ok { color: var(--ok); font-weight: 600; }
+
+  code {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: .88em;
+    background: #f6ebe4;
+    padding: .05em .35em;
+    border-radius: 3px;
+    overflow-wrap: anywhere;
+  }
+
+  ol { margin: 0; padding-left: 1.3rem; }
+  ol li { margin-bottom: .45rem; }
+
+  details { margin: .75rem 0 0; }
+  details + details { margin-top: .5rem; }
+  summary { cursor: pointer; color: var(--rose-dark); font-weight: 600; }
+  summary:hover { color: var(--espresso); }
+  details > div { padding: .5rem 0 0 1rem; border-left: 1px solid var(--line); margin: .4rem 0 0 .3rem; }
+  details p { margin: 0 0 .5rem; }
+  .paths { margin: 0; padding: 0; list-style: none; }
+  .paths li { margin-bottom: .3rem; }
+
+  .video video {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 16 / 9;
+    background: #000;
+    border-radius: 3px;
+  }
+
+  /* Footer */
+  .site-footer {
+    border-top: 1px solid var(--pink);
+    padding: 1.25rem 0 2rem;
+    text-align: center;
+    font-size: .85rem;
+    color: var(--muted);
+  }
+  .site-footer p { margin: .25rem auto; max-width: 36rem; }
+
+  @media (min-width: 760px) {
+    .site-header { padding-top: 2.25rem; }
+    h1 { font-size: 2.4rem; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    * { transition: none !important; animation: none !important; scroll-behavior: auto !important; }
+  }
 </style>
 </head>
 <body>
-<main>
-  <h1>Sims 4 Language Swap</h1>
-  <p class="sub">Is your Sims 4 stuck in the wrong language? Fix it in three steps.</p>
-  <div class="safe">
-    <b>Private and safe.</b> This page runs on your computer. Your game files are
-    never uploaded. It doesn't change your game. You get one small mod file, and you
-    can delete it any time to undo everything.
+<a class="skip" href="#main">Skip to the tool</a>
+
+<div class="page">
+  <header class="site-header">
+    <p class="brand">
+      <a href="https://lemondropmods.github.io/"><span class="logo" aria-hidden="true">🍋</span>lemondrop mods</a>
+    </p>
+    <h1>Language Swap</h1>
+    <p class="subtitle">A small utility for The Sims 4</p>
+  </header>
+
+  <p class="back"><a href="https://lemondropmods.github.io/">← back to lemondrop mods</a></p>
+
+<main id="main">
+  <p class="intro">Game stuck in the wrong language? Language Swap creates a small mod
+    using your existing game files.</p>
+
+  <div class="privacy">
+    <p><b>Everything happens on your computer.</b> Your game files are read right here in
+      your browser and never uploaded. Your game install isn't changed. You get one small
+      mod file, and you can delete it any time to undo everything.</p>
+    <p>Want proof? Turn off your Wi-Fi after this page loads. It still works.</p>
   </div>
 
-  <div class="step" id="s1">
-    <h2>Step 1: Choose your game folder</h2>
-    <div class="note">
-      <b>Please read:</b> your browser will ask to <b>"upload"</b> files. That is just its
-      standard wording. Nothing is sent
-      anywhere. This page only reads the language files, right here on your computer.
-      <br><b>Want proof?</b> Turn off your Wi-Fi first. It still works.
-    </div>
+  <section class="step" id="s1">
+    <h2><span class="step-no">Step 1:</span> Find your game folder</h2>
+    <p>Pick the folder named <b>EA Games</b> (Mac) or <b>The Sims 4</b> (Windows or Steam).</p>
+    <details>
+      <summary>Where can I find my game folder?</summary>
+      <div>
+        <ul class="paths">
+          <li><b>Mac:</b> <code>Applications &gt; EA Games</code></li>
+          <li><b>Windows:</b> <code>C:\Program Files\EA Games\The Sims 4</code></li>
+          <li><b>Steam:</b> <code>steamapps/common/The Sims 4</code></li>
+        </ul>
+        <p class="hint">Tip: press <b>Cmd+Shift+G</b> (Mac) in the picker and paste the path.</p>
+      </div>
+    </details>
+    <p class="note">Your browser will ask to <b>"upload"</b> files. That is just its standard
+      wording. Nothing is sent anywhere. This page only reads the language files, right
+      here on your computer.</p>
     <button id="pick" type="button">Choose folder...</button>
     <input type="file" id="folder" webkitdirectory>
-    <p class="hint">
-      Pick the folder named <b>EA Games</b> (Mac) or <b>The Sims 4</b> (Windows).<br>
-      <b>Mac:</b> <code>Applications &gt; EA Games</code><br>
-      <b>Windows:</b> <code>C:\Program Files\EA Games\The Sims 4</code><br>
-      <b>Steam:</b> <code>steamapps/common/The Sims 4</code><br>
-      Tip: press <b>Cmd+Shift+G</b> (Mac) in the picker and paste the path.
-    </p>
-    <div class="status" id="scan"></div>
-  </div>
+    <div class="status" id="scan" role="status" aria-live="polite"></div>
+  </section>
 
-  <div class="step off" id="s2">
-    <h2>Step 2: Pick your languages</h2>
-    <label for="locked">The language my game shows now (and is stuck on)</label>
-    <select id="locked"></select>
-    <label for="show">The language I want to see</label>
-    <select id="show"></select>
-  </div>
+  <section class="step off" id="s2">
+    <h2><span class="step-no">Step 2:</span> Choose your languages</h2>
+    <div class="lang-grid">
+      <div class="field">
+        <label for="locked">Current game language</label>
+        <select id="locked" aria-describedby="locked-hint"></select>
+        <p class="hint" id="locked-hint">The language your game shows now (and is stuck on).</p>
+      </div>
+      <div class="field">
+        <label for="show">Desired game language</label>
+        <select id="show" aria-describedby="show-hint"></select>
+        <p class="hint" id="show-hint">The language you want to see.</p>
+      </div>
+    </div>
+  </section>
 
-  <div class="step off" id="s3">
-    <h2>Step 3: Create your mod</h2>
+  <section class="step off" id="s3">
+    <h2><span class="step-no">Step 3:</span> Create your mod</h2>
     <button id="make">Create and download mod</button>
-    <div class="status" id="msg"></div>
-  </div>
+    <div class="status" id="msg" role="status" aria-live="polite"></div>
+  </section>
 
-  <div class="step" id="s4">
-    <h2>Last: install it</h2>
+  <section id="s4">
+    <h2>Install it</h2>
     <ol>
-      <li>Move the downloaded <code>.package</code> file into your Mods folder:
-        <br><b>Mac and Windows:</b> Documents &gt; Electronic Arts &gt; The Sims 4 &gt; <code>Mods</code></li>
+      <li>Move the downloaded <code>.package</code> file into your Mods folder:<br>
+        <b>Mac and Windows:</b> <code>Documents &gt; Electronic Arts &gt; The Sims 4 &gt; Mods</code></li>
       <li>Open The Sims 4. Go to Game Options &gt; Other and turn on
         <b>Enable Custom Content and Mods</b>.</li>
       <li>Restart the game.</li>
     </ol>
     <p class="hint"><b>To undo:</b> delete that file. Run this again after big game updates.
       Some text, like the launcher, may stay in the old language.</p>
-  </div>
+  </section>
 
-  <footer>Not affiliated with EA or Maxis. Open source (MIT).
-    This page contains no game content. It only rearranges text from your own copy.</footer>
+  <section id="video">
+    <h2>Video tutorial</h2>
+    <div class="video">
+      <video controls preload="metadata" playsinline width="1280" height="720"
+             poster="https://lemondropmods.github.io/assets/language_swap_tut_poster.jpg"
+             aria-label="Language Swap video tutorial">
+        <source src="https://lemondropmods.github.io/assets/language_swap_tut_web.mp4" type="video/mp4">
+        <p>Your browser can't play this video here.
+          <a href="https://lemondropmods.github.io/assets/language_swap_tut_web.mp4">Open the video file</a> instead.</p>
+      </video>
+    </div>
+  </section>
+
+  <section id="help">
+    <h2>Troubleshooting</h2>
+    <details>
+      <summary>It says no Sims 4 language files were found</summary>
+      <div>
+        <p>You probably picked a folder inside the game, or a different folder. Choose the
+          main game folder: <b>EA Games</b> on Mac, or <b>The Sims 4</b> on Windows and
+          Steam. Open "Where can I find my game folder?" in Step 1 for the full paths.</p>
+      </div>
+    </details>
+    <details>
+      <summary>Some text is still in the old language</summary>
+      <div>
+        <p>Text that's part of an image, and the launcher, may stay in the old language.
+          After a big game update, come back and create the mod again.</p>
+      </div>
+    </details>
+    <details>
+      <summary>Would you rather use an app or a script?</summary>
+      <div>
+        <p>There's also a desktop app for Mac and Windows, and a Python script.
+          Both are on the <a href="https://github.com/lemondropmods/sims4-language-swap">GitHub page</a>,
+          with instructions.</p>
+      </div>
+    </details>
+    <details>
+      <summary>Can I share the mod file?</summary>
+      <div>
+        <p>Please don't share the generated <code>.package</code> file, since it contains
+          EA's text. Share this page instead.</p>
+      </div>
+    </details>
+  </section>
 </main>
+
+  <footer class="site-footer">
+    <p>
+      <a href="https://lemondropmods.github.io/">lemondrop mods</a> ·
+      <a href="https://github.com/lemondropmods/sims4-language-swap">source on GitHub</a>
+      (MIT License)
+    </p>
+    <p>This page contains no game content. It only rearranges text from your own copy.</p>
+    <p>Not affiliated with or endorsed by Electronic Arts or Maxis.
+      The Sims is a trademark of Electronic Arts Inc.</p>
+  </footer>
+</div>
 
 <script src="swap.js"></script>
 <script>
